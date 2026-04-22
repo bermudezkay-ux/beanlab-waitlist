@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Vercel
+.vercel/
+
+# Environment variables (NEVER commit these)
+.env
+.env.local
+.env*.local
+
+# Credentials / keys
+*.pem
+*.key
+service-account*.json
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*

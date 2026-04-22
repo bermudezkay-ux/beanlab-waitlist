@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BeanLab — Your AI Barista Coach</title>
+  <meta name="description" content="Log your brews, get AI-powered extraction advice, and dial in every cup. Join the waitlist for early access.">
+  <meta property="og:title" content="BeanLab — Your AI Barista Coach">
+  <meta property="og:description" content="Log your brews. Get smarter every cup. Join the waitlist.">
+  <meta property="og:image" content="/logo.png">
+  <link rel="icon" href="/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ab3600;
+      --primary-light: #d4651a;
+      --secondary: #705a4f;
+      --surface: #fff8f6;
+      --dark: #1c1410;
+      --cream: #f5ebe4;
+      --gold: #f0d68a;
+      --warm-tan: #b89a85;
+      --peach: #e8956b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--surface);
+      color: var(--dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Hero background ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px 40px;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      right: -200px;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(171,54,0,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -150px;
+      left: -150px;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,149,107,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── Logo ── */
+    .logo {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 24px;
+      animation: logoIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes logoIn {
+      from { opacity: 0; transform: scale(0.6); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── Typography ── */
+    .brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      animation: fadeUp 0.6s 0.2s both;
+    }
+
+    .subtitle {
+      font-size: 1.15rem;
+      color: var(--secondary);
+      margin-top: 6px;
+      letter-spacing: 0.04em;
+      animation: fadeUp 0.6s 0.35s both;
+    }
+
+    .tagline {
+      font-family: 'Noto Sans', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--primary);
+      margin-top: 14px;
+      letter-spacing: 0.08em;
+      animation: fadeUp 0.6s 0.42s both;
+    }
+
+    .divider {
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--warm-tan), transparent);
+      margin: 32px 0;
+      animation: fadeUp 0.6s 0.45s both;
+    }
+
+    /* ── Hook line — Curiosity gap ── */
+    .hook {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.4;
+      color: var(--dark);
+      max-width: 440px;
+      animation: fadeUp 0.6s 0.55s both;
+    }
+
+    .hook em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    /* ── Value props ── */
+    .props {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 32px 0;
+      max-width: 380px;
+      width: 100%;
+      animation: fadeUp 0.6s 0.7s both;
+    }
+
+    .prop {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 1rem;
+      color: var(--dark);
+    }
+
+    .prop-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .prop-text strong {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* ── Price anchor ── */
+    .price-block {
+      text-align: center;
+      margin: 8px 0 28px;
+      animation: fadeUp 0.6s 0.85s both;
+    }
+
+    .price-label {
+      font-size: 0.85rem;
+      color: var(--secondary);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .price-note {
+      font-size: 0.9rem;
+      color: var(--secondary);
+      margin-top: 4px;
+    }
+
+    .price-note strong {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* ── Form ── */
+    .form-wrapper {
+      width: 100%;
+      max-width: 420px;
+      animation: fadeUp 0.6s 1s both;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .form-row input[type="email"] {
+      flex: 1;
+      padding: 16px 20px;
+      border: 2px solid var(--cream);
+      border-radius: 16px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 1rem;
+      color: var(--dark);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-row input[type="email"]:focus {
+      border-color: var(--primary);
+    }
+
+    .form-row input[type="email"]::placeholder {
+      color: var(--warm-tan);
+    }
+
+    .btn-submit {
+      padding: 16px 28px;
+      border: none;
+      border-radius: 16px;
+      background: var(--primary);
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-light);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(171,54,0,0.25);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── Method select (optional segmentation) ── */
+    .method-row {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .method-chip {
+      padding: 8px 16px;
+      border-radius: 100px;
+      border: 1.5px solid var(--cream);
+      background: #fff;
+      font-family: 'Manrope', sans-serif;
+      font-size: 0.85rem;
+      color: var(--secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .method-chip:hover,
+    .method-chip.active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(171,54,0,0.05);
+    }
+
+    .method-label {
+      font-size: 0.8rem;
+      color: var(--warm-tan);
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    /* ── Loss aversion nudge ── */
+    .nudge {
+      font-size: 0.85rem;
+      color: var(--secondary);
+      text-align: center;
+      margin-top: 20px;
+      animation: fadeUp 0.6s 1.1s both;
+    }
+
+    /* ── Success state ── */
+    .success {
+      display: none;
+      text-align: center;
+      animation: fadeUp 0.4s both;
+    }
+
+    .success.show {
+      display: block;
+    }
+
+    .success-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    .success h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .success p {
+      color: var(--secondary);
+      line-height: 1.6;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 40px 24px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 0.8rem;
+      color: var(--warm-tan);
+      letter-spacing: 0.06em;
+    }
+
+    .footer-brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      .brand-name { font-size: 2.6rem; }
+      .hook { font-size: 1.35rem; }
+      .form-row { flex-direction: column; }
+      .btn-submit { width: 100%; }
+      .price { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="hero">
+    <img src="/logo.png" alt="BeanLab" class="logo">
+    <h1 class="brand-name">BeanLab</h1>
+    <p class="subtitle">Your AI Barista Coach</p>
+    <p class="tagline">Log it. Learn it. Love it.</p>
+
+    <div class="divider"></div>
+
+    <!-- Curiosity gap — Zeigarnik effect -->
+    <h2 class="hook">
+      What if every brew <em>taught you something?</em>
+    </h2>
+
+    <!-- Value props — Authority + Jobs to Be Done -->
+    <div class="props">
+      <div class="prop">
+        <div class="prop-icon">&#9749;</div>
+        <div class="prop-text"><strong>Log every brew</strong> — dose, grind, ratio, taste</div>
+      </div>
+      <div class="prop">
+        <div class="prop-icon">&#9889;</div>
+        <div class="prop-text"><strong>AI Barista</strong> diagnoses your extraction instantly</div>
+      </div>
+      <div class="prop">
+        <div class="prop-icon">&#128200;</div>
+        <div class="prop-text"><strong>Pattern analysis</strong> reveals your palate over time</div>
+      </div>
+      <div class="prop">
+        <div class="prop-icon">&#127912;</div>
+        <div class="prop-text"><strong>Latte art journal</strong> — track your pours and watch your progress</div>
+      </div>
+    </div>
+
+    <!-- Price anchoring — charm pricing + mental accounting -->
+    <div class="price-block">
+      <div class="price-label">One-time purchase</div>
+      <div class="price">$4.99</div>
+      <div class="price-note">Less than a single pour-over. <strong>Yours forever.</strong></div>
+    </div>
+
+    <!-- Email form -->
+    <div class="form-wrapper" id="form-section">
+      <form id="waitlist-form" onsubmit="handleSubmit(event)">
+        <div class="form-row">
+          <input type="email" name="email" placeholder="your@email.com" required autocomplete="email">
+          <button type="submit" class="btn-submit" id="submit-btn">Get Early Access</button>
+        </div>
+
+        <!-- Optional segmentation — IKEA effect (micro-investment) -->
+        <p class="method-label">What's your primary brew method? (optional)</p>
+        <div class="method-row">
+          <span class="method-chip" onclick="toggleChip(this)">V60</span>
+          <span class="method-chip" onclick="toggleChip(this)">Espresso</span>
+          <span class="method-chip" onclick="toggleChip(this)">AeroPress</span>
+          <span class="method-chip" onclick="toggleChip(this)">French Press</span>
+          <span class="method-chip" onclick="toggleChip(this)">Other</span>
+        </div>
+      </form>
+    </div>
+
+    <!-- Loss aversion nudge -->
+    <p class="nudge">Don't miss the first pour. Be first to dial in.</p>
+
+    <!-- Success state — Peak-end rule: end on a high -->
+    <div class="success" id="success-msg">
+      <div class="success-icon">&#9749;</div>
+      <h2>You're on the list!</h2>
+      <p>We'll notify you before anyone else when BeanLab launches.<br>Your first perfect cup is closer than you think.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span class="footer-brand">BeanLab</span> &mdash; Brew smarter, one cup at a time.
+  </footer>
+
+  <script>
+    // Chip selection (optional method segmentation)
+    function toggleChip(el) {
+      el.classList.toggle('active');
+    }
+
+    function getSelectedMethods() {
+      return Array.from(document.querySelectorAll('.method-chip.active'))
+        .map(c => c.textContent);
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      const form = e.target;
+      const email = form.email.value.trim();
+      const methods = getSelectedMethods();
+      const btn = document.getElementById('submit-btn');
+
+      btn.disabled = true;
+      btn.textContent = 'Joining...';
+
+      try {
+        const res = await fetch('/api/waitlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, methods }),
+        });
+
+        if (res.ok) {
+          document.getElementById('form-section').style.display = 'none';
+          document.querySelector('.nudge').style.display = 'none';
+          document.getElementById('success-msg').classList.add('show');
+        } else {
+          const data = await res.json().catch(() => ({}));
+          alert(data.error || 'Something went wrong. Try again.');
+          btn.disabled = false;
+          btn.textContent = 'Get Early Access';
+        }
+      } catch (err) {
+        alert('Network error. Please try again.');
+        btn.disabled = false;
+        btn.textContent = 'Get Early Access';
+      }
+    }
+  </script>
+
+</body>
+</html>
