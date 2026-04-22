@@ -2,13 +2,33 @@ import { google } from 'googleapis';
 
 const SPREADSHEET_ID = process.env.GOOGLE_SPREADSHEET_ID;
 const CLIENT_EMAIL = process.env.GOOGLE_CLIENT_EMAIL;
-const PRIVATE_KEY = (process.env.GOOGLE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+
+function normalizePrivateKey(raw) {
+  if (!raw) return '';
+  let key = raw.trim();
+  // Strip surrounding quotes if Vercel added them
+  if (
+    (key.startsWith('"') && key.endsWith('"')) ||
+    (key.startsWith("'") && key.endsWith("'"))
+  ) {
+    key = key.slice(1, -1);
+  }
+  // Convert escaped \n to real newlines
+  key = key.replace(/\\n/g, '\n');
+  return key;
+}
 
 async function getSheets() {
-  const auth = new google.auth.JWT(CLIENT_EMAIL, null, PRIVATE_KEY, [
-    'https://www.googleapis.com/auth/spreadsheets',
-  ]);
-  return google.sheets({ version: 'v4', auth });
+  const privateKey = normalizePrivateKey(process.env.GOOGLE_PRIVATE_KEY);
+  const auth = new google.auth.GoogleAuth({
+    credentials: {
+      client_email: CLIENT_EMAIL,
+      private_key: privateKey,
+    },
+    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+  });
+  const authClient = await auth.getClient();
+  return google.sheets({ version: 'v4', auth: authClient });
 }
 
 async function getExistingEmails(sheets) {
